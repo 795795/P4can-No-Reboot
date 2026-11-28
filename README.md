@@ -95,50 +95,9 @@ ESP 关闭/维护模式）、网页 OTA 升级、Wi-Fi 中继、抓包页、中�
 
 ---
 
-## 源码
-
-完整源码在 [`source/`](source/) 子目录，与根目录的 `*-tlssc1-*.bin` 对应（v3.29.3 + TLSSC 免重启 + 灯光整页等改动）。
-
-- 固件 sketch：`source/firmware/P4can-unlock-more/P4can-unlock-more.ino`
-- 前端页面：`source/firmware/P4can-unlock-more/dashboard_source.html`
-- 打包/构建脚本：`source/tools/more/`（`pack_ota.py`、`build_sim.py` 等）
-- TLSSC 免重启实现：`source/firmware/P4can-unlock-more/feifan_eap_norestart.h`
-- 变更历史：`source/CHANGELOG.md`
-
-源码按上游同等方式开源，归属与授权见根目录 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。
-其中灯光算法等取自作者 v3.35.6 参考实现，相关归属在源码注释与 NOTICE 中逐项标注。
-本分支是功能集合分支；若只想看提交给上游的最小 TLSSC 免重启修复，见
-[upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15)。
-
 ## 下载
 
 **最新版（推荐）** 在 [Releases 页面](https://github.com/baicyber/P4can-No-Reboot/releases/latest) 下载：
-
-| 文件 | 大小 | 用途 |
-|---|---|---|
-| `P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin` | 1,521,920 B (1.45 MB) | **平时升级用**。只写 app 分区，失败可回滚 |
-| `P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-full.bin` | 33,554,432 B (32 MB) | **首次烧录 / 救砖用**。整片镜像，含 bootloader 和分区表 |
-
-校验值（最新版，已核对）：
-
-| 文件 | sha256 |
-|---|---|
-| OTA | `51936e140681da03968bfacccaed070b80e7ffd7b780a712db8ea0f5811c0933` |
-| full | `b19cb1226bc9c8be74f010600503f4253197b04ac3f626a78387794225f00165` |
-
-**上一个稳定回退版**（仓库根目录，供需要回退时用）：
-
-| 文件 | 大小 | sha256 |
-|---|---|---|
-| `P4can-unlock-more-v3.29.3-tlssc1-ota.bin` | 1,486,240 B | `4f6afb8309fdb25a6ff7b302d68924d000d9642b37b69ad331d43d81356fd35b` |
-| `P4can-unlock-more-v3.29.3-tlssc1-full.bin` | 33,554,432 B | `bb61551f791192d6b1ef16312865e88e5f35bb786014e83dd25c2a074a34a462` |
-
-下载后建议先校验：
-
-```bash
-sha256sum P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin
-# 应输出 51936e14...1c0933
-```
 
 ---
 
@@ -146,54 +105,9 @@ sha256sum P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin
 
 ### 升级包 `*-ota.bin` —— 平时更新用
 
-1. 手机/电脑连上 P4 的热点
-2. 打开 `http://192.168.4.1` → **设置 → 固件更新**
-3. 选 `P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin`
-4. 点一下，再点一下确认，等进度条走完自动重启
-
 OTA 只写 app 分区，**改不了 bootloader、分区表和 flash 参数**。
 
 ### 完整包 `*-full.bin` —— 首次烧录 / 救砖用
-
-```bash
-esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-full.bin
-```
-
-整片镜像布局（ESP32-P4 与 S3 不同，`0x0` 是空白 `0xFF`）：
-
-| 偏移 | 内容 |
-|---|---|
-| `0x2000` | bootloader（magic `E9`） |
-| `0x8000` | 分区表（magic `AA50`） |
-| `0x10000` | 应用镜像（magic `E9`） |
-
-刷完对照页面顶部版本号确认是 `v3.29.3-alight-shift-gpio-rebootfix`。
-
----
-
-## 硬件与接线
-
-板子：Waveshare ESP32-P4-WIFI6，rev3.2，32 MB flash，`app5M_fat24M_32MB` 分区。
-`ota_0` / `ota_1` 各 `0x480000`（4.5 MB），单包上限 4,718,592 B。
-
-| 总线 | TWAI | TX | RX |
-|---|---|---|---|
-| CAN 1 BODY | 0 | GPIO20 | GPIO21 |
-| CAN 2 CHASSIS | 1 | GPIO22 | GPIO23 |
-| CAN 3 PARTY | 2 | GPIO26 | GPIO27 |
-
----
-
-## 已知限制
-
-- `gauge` 仍是 503：0xB0 仪表、0x5D9 胎压载荷没解码。
-- TLSSC 免重启依赖总线上电时序，边界见上文「不能保证什么」。
-- 灯光频闪、后雾灯等帧定义来自静态逆向（证据等级 A），**没有实车抓包对照**；
-  动态刹车灯、动力与制动域改动先在封闭场地确认。
-- 分区表、bootloader、flash 参数只能线刷，OTA 无法更改。
-- 没有在实车上逐项验证过所有写入行为。
-
----
 
 ## 安全与合规
 
