@@ -21,7 +21,7 @@
 
 ---
 
-## 最新版更新（v3.29.3-alight-shift-gpio-rebootfix）
+## 最新版更新（v3.29.3-0x331-replay）
 
 最新成品发布在 [Releases 页面](https://github.com/baicyber/P4can-No-Reboot/releases/latest)，
 
