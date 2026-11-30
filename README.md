@@ -95,6 +95,12 @@ ESP 关闭/维护模式）、网页 OTA 升级、Wi-Fi 中继、抓包页、中�
 
 ---
 
+## 致谢
+
+**上游源头**  [P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock)
+
+---
+
 ## 安全与合规
 
 这是给**封闭场地调试**用的工具。改动车身行为（灯光爆闪、免打扰抑制、
