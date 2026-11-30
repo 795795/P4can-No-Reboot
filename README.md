@@ -33,7 +33,7 @@
 - **WIFI增强**：新增WiFi中继和WiFi关闭功能。
 
 > [!NOTE]
-> 本版含[P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock)原作者内测源码移植的功能，**只发布成品 bin，不公开这部分源码**；仅做过小范围实车测试，请自行评估风险。TLSSC 免重启的最小修复仍见 [upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15)。
+> 本版含 [P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock) 原作者内测源码移植的功能，**只发布成品 bin，不公开这部分源码**；仅做过小范围实车测试，请自行评估风险。TLSSC 免重启的最小修复仍见 [upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15)。
 
 ---
 
