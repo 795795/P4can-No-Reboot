@@ -31,7 +31,7 @@
 更早的 WiFi6–WiFi9 累积功能（爆闪 2–15 秒与手动停止档、热点自动休眠、上电恢复 WiFi、Wi-Fi 总开关、设置页轮询弹回修复等）全部保留。
 
 > [!NOTE]
-> 本版含 [P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock) 作者内测源码移植的功能，**（仅灯光和UI部分没开源，其余全部开源可查，需要等上游先开源）**；仅做过小范围实车测试，请自行评估风险。TLSSC 免重启的最小修复仍见 [upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15)。
+> 本版含 [P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock) 作者内测源码移植的功能，**（仅灯光和UI部分没开源，需要等上游先开源，其余全部开源可查）**；仅做过小范围实车测试，请自行评估风险。TLSSC 免重启的最小修复仍见 [upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15)。
 
 ---
 
