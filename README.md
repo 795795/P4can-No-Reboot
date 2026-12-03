@@ -89,21 +89,7 @@ ESP 关闭/维护模式）、网页 OTA 升级、Wi-Fi 中继、抓包页、中�
 
 ## 下载
 
-**最新版（推荐）** 在 [Releases 页面](https://github.com/baicyber/P4can-No-Reboot/releases/latest) 下载：
-
-| 文件 | 大小 | 用途 |
-|---|---|---|
-| `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin` | 1,574,240 B（1.50 MB） | **日常升级**：只写 app 分区，失败可回滚 |
-| `P4can-No-Reboot-v3.29.3-chiptemp-full.bin` | 33,554,432 B（32 MB） | **首次刷机 / 救砖**：整片镜像，含 bootloader 与分区表 |
-
-校验和（最新版，已核对）：
-
-| 文件 | sha256 |
-|---|---|
-| OTA | `5e329e0cb1332e80fde09a198db6ddccbc02f7666b01816b577be3b0d2a637f9` |
-| full | `ec5ef552e7e17b2e26cf2c268eabdf00923734e37226667419ea0b1835471c67` |
-
-刷完请确认页面顶部版本号为 `v3.29.3-chiptemp`。
+**最新版（推荐）** 在 [Releases 页面](https://github.com/baicyber/P4can-No-Reboot/releases/latest) 下载
 
 ---
 
