@@ -19,8 +19,6 @@
 
 ## 最新版更新（v3.29.3-chiptemp）
 
-最新成品发布在 [Releases 页面](https://github.com/baicyber/P4can-No-Reboot/releases/latest)，当前 tag 为 `v3.29.3-chiptemp`。
-
 本版相对 `v3.29.3-nr-wifi9-pollfix` 新增，已完整编译验证；之前的新 UI、灯光、SmartShift、CAN GPIO 改针脚、免重启等既有功能全部保留：
 
 - **顶栏板载芯片温度**：新增 `board_temp.h` 与 `/api/system/chip-temp`，顶栏由电池包温度改为 P4-CAN 板载 ESP32-P4 芯片温度。
