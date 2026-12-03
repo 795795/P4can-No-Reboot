@@ -27,34 +27,33 @@ Firmware prêt à flasher pour la carte Tesla CAN **Waveshare ESP32-P4 WiFi6 3×
 
 ---
 
-## Nouveautés (v3.29.3-alight-shift-gpio-rebootfix)
+## Nouveautés (v3.29.3-chiptemp)
 
 **[中文](README.md) · [English](README.en.md)**
 
-La dernière version est sur la [page Releases](https://github.com/baicyber/P4can-No-Reboot/releases/latest),
-tag `v3.29.3-alight-shift-gpio-rebootfix`. Les fichiers `*-tlssc1-*.bin` conservés à la racine sont
-l'ancienne version stable de repli.
+La dernière version est sur la [page Releases](https://github.com/baicyber/P4can-No-Reboot/releases/latest) ;
+le tag actuel est `v3.29.3-chiptemp`.
 
-En plus de l'anti-redémarrage TLSSC, cette version ajoute :
+Nouveautés depuis `v3.29.3-nr-wifi9-pollfix`, entièrement compilées et vérifiées. Toutes les fonctions
+existantes — nouvelle interface, page d'éclairage, SmartShift, remappage CAN GPIO, corrections
+anti-redémarrage — sont conservées :
 
-- **Page d'éclairage complètement refondue** : remplacement de l'ancien code par le module officiel
-  `lighting` v3.35.8 de l'auteur (stroboscope des feux de route / feux de route manuels / flash des
-  feux de brouillard arrière, déclenchement par geste du levier).
-- **SmartShift — changement de rapport automatique** : porté depuis la v3.35.8 de l'auteur, désactivé
-  par défaut, activable dans les réglages ; confirmation par freinage.
-- **Remappage des broches CAN (CAN GPIO)** : modification des broches TX/RX dans les réglages
-  (par défaut 20/21, 22/23, 26/27) ; un enregistrement NVS corrompu retombe sur les broches par
-  défaut, évitant le « ne se connecte pas » après flashage.
-- **Correction anti-redémarrage (rebootfix)** : corrige le redémarrage de l'écran après veille/réveil
-  et le redémarrage aléatoire en position P. La replay/echo prend désormais le verrou une seule fois :
-  lecture de l'epoch -> vérification du barrage TX -> envoi, supprimant la course avec la tâche
-  d'éclairage à 5 ms ; la fenêtre de replay se réarme après veille/réveil ; le Model Y L ne rejoue
-  pas la route 0x331 non vérifiée. Test véhicule : aucun redémarrage à la mise sous tension, aucun
-  redémarrage aléatoire.
-- **Correction de l'état de connexion et de l'interrupteur d'éclairage** : l'ouverture du panneau
-  d'éclairage et des autres panneaux ne signale plus faussement « déconnecté » ; l'interrupteur
-  d'éclairage s'active et reste activé.
-- **Adresse du projet open-source** mise à jour vers `P4can-No-Reboot`.
+- **Température du chipset de la carte dans la barre supérieure** : ajout de `board_temp.h` et de
+  `/api/system/chip-temp` ; la barre affiche désormais la température de l'ESP32-P4 de la carte
+  P4-CAN au lieu de celle de la batterie.
+- **Brouillard arrière : triple clic sur la molette gauche** : trois pressions dans une fenêtre de
+  2,5 s ; le bit de volume `d2` n'est plus lu, la musique n'est plus baissée. L'ancien geste reste
+  disponible en option.
+- **Feu de route : maintenir le levier pour le strobe, relâcher pour arrêter** : le strobe démarre
+  sur PULL et s'arrête au relâchement ; la priorité sécurité du PUSH vers l'extérieur est conservée.
+  Mode exclusif avec le mode triple-pull + durée.
+- **Correction du rebond au défilement lent** : le garde-fou du viewport reste actif pendant le
+  défilement continu ; un swipe lent n'est plus ramené en arrière quand la barre d'adresse mobile
+  se réduit.
+
+Les fonctions accumulées des versions WiFi6 à WiFi9 sont toutes conservées : durées de strobe 2–15 s
+et arrêt manuel, veille automatique du point d'accès Wi-Fi, Wi-Fi rétabli à la mise sous tension,
+interrupteur général Wi-Fi, et correction du toggle de réglages qui revenait à off à cause du polling.
 
 > [!NOTE]
 > Cette version contient du code porté depuis la source interne de l'auteur : **seuls les fichiers
@@ -128,7 +127,7 @@ relais Wi-Fi, page de capture de trames, interface bilingue (pour l'instant chin
 > [!NOTE]
 > D'anciennes versions expérimentales `shift1` (remappage CAN GPIO + SmartShift) avaient été retirées
 > pour des problèmes de compatibilité de connexion. SmartShift et CAN GPIO sont de retour dans la
-> dernière version `v3.29.3-alight-shift-gpio-rebootfix` (les enregistrements GPIO NVS corrompus
+> dernière version `v3.29.3-chiptemp` (les enregistrements GPIO NVS corrompus
 > retombent sur les broches par défaut, corrigeant le « ne se connecte pas »). Utilisez la dernière
 > version de Releases.
 
@@ -141,15 +140,15 @@ relais Wi-Fi, page de capture de trames, interface bilingue (pour l'instant chin
 
 | Fichier | Taille | Usage |
 |---|---|---|
-| `P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin` | 1 521 920 B (1,45 Mo) | **Mises à jour courantes.** Partition app uniquement, rollback en cas d'échec |
-| `P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-full.bin` | 33 554 432 B (32 Mo) | **Premier flash / récupération.** Image complète avec bootloader et table de partitions |
+| `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin` | 1 574 240 B (1,50 Mo) | **Mises à jour courantes.** Partition app uniquement, rollback en cas d'échec |
+| `P4can-No-Reboot-v3.29.3-chiptemp-full.bin` | 33 554 432 B (32 Mo) | **Premier flash / récupération.** Image complète avec bootloader et table de partitions |
 
 Checksums (dernière version, vérifiés) :
 
 | Fichier | sha256 |
 |---|---|
-| OTA | `51936e140681da03968bfacccaed070b80e7ffd7b780a712db8ea0f5811c0933` |
-| full | `b19cb1226bc9c8be74f010600503f4253197b04ac3f626a78387794225f00165` |
+| OTA | `5e329e0cb1332e80fde09a198db6ddccbc02f7666b01816b577be3b0d2a637f9` |
+| full | `ec5ef552e7e17b2e26cf2c268eabdf00923734e37226667419ea0b1835471c67` |
 
 **Ancienne version stable de repli** (racine du dépôt) :
 
@@ -161,8 +160,8 @@ Checksums (dernière version, vérifiés) :
 Vérifiez après téléchargement :
 
 ```bash
-sha256sum P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin
-# doit afficher : 51936e14...1c0933
+sha256sum P4can-No-Reboot-v3.29.3-chiptemp-ota.bin
+# doit afficher : 5e329e0c...a637f9
 ```
 
 ---
@@ -173,7 +172,7 @@ sha256sum P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin
 
 1. Connectez téléphone/ordinateur au point d'accès Wi-Fi du P4
 2. Ouvrez `http://192.168.4.1` → **Réglages → Mise à jour du firmware**
-3. Sélectionnez `P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin`
+3. Sélectionnez `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin`
 4. Cliquez une fois, cliquez une deuxième fois pour confirmer, attendez la fin de la barre de
    progression et le redémarrage automatique
 
@@ -183,7 +182,7 @@ paramètres flash**.
 ### Image complète `*-full.bin` — premier flash / récupération
 
 ```bash
-esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-full.bin
+esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-chiptemp-full.bin
 ```
 
 Layout de l'image complète (ESP32-P4, différent du S3, `0x0` est vide `0xFF`) :
@@ -195,7 +194,7 @@ Layout de l'image complète (ESP32-P4, différent du S3, `0x0` est vide `0xFF`) 
 | `0x10000` | image applicative (magic `E9`) |
 
 Après flashage, vérifiez que la version affichée en haut de la page est
-`v3.29.3-alight-shift-gpio-rebootfix`.
+`v3.29.3-chiptemp`.
 
 ---
 

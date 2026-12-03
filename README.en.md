@@ -27,20 +27,20 @@ source tree is in the [`source/`](source/) subdirectory.
 
 ---
 
-## What's new (v3.29.3-alight-shift-gpio-rebootfix)
+## What's new (v3.29.3-chiptemp)
 
 **[中文](README.md) · [Français](README.fr.md)**
 
-The latest build is on the [Releases page](https://github.com/baicyber/P4can-No-Reboot/releases/latest), tag `v3.29.3-alight-shift-gpio-rebootfix`. The `*-tlssc1-*.bin` files kept at the repository root are the previous stable rollback build.
+The latest build is on the [Releases page](https://github.com/baicyber/P4can-No-Reboot/releases/latest); the current tag is `v3.29.3-chiptemp`.
 
-On top of TLSSC anti-restart, this release adds:
+New since `v3.29.3-nr-wifi9-pollfix`, fully compiled and verified. All existing features — the new UI, lighting page, SmartShift, CAN GPIO pin remap, anti-restart fixes — are retained:
 
-- **Full lighting page upgrade**: replaced the old lighting code with the author's v3.35.8 official `lighting` module (high-beam strobe / manual high beam / rear fog flash, stalk-gesture triggered).
-- **SmartShift automatic shifting**: ported from the author's v3.35.8, off by default, enabled in settings; brake-confirmed.
-- **CAN GPIO pin remap**: change CAN TX/RX pins in settings (defaults 20/21, 22/23, 26/27); a corrupt NVS record falls back to default pins, avoiding "can't connect" after flashing.
-- **Anti-restart fix (rebootfix)**: fixes head-unit reboot after sleep/wake and random reboot in P. Replay/echo now take the lock once: read epoch -> check TX barrier -> send, removing the race with the 5 ms lighting task; the replay window re-arms after sleep/wake; Model Y L does not replay the unverified 0x331 route. Vehicle test: no power-on reboot, no random reboot.
-- **Connection status & lighting switch fix**: opening the lighting and other panels no longer falsely reports "disconnected"; the lighting switch now turns on and stays on.
-- **Open-source project URL** updated to `P4can-No-Reboot`.
+- **Board chip temperature in the top bar**: added `board_temp.h` and `/api/system/chip-temp`; the top bar now shows the P4-CAN board's ESP32-P4 temperature instead of the battery pack temperature.
+- **Rear fog strobe via triple-click of the left scroll wheel**: three presses within 2.5 s; the volume bit `d2` is no longer read, so music is not turned down. The old gesture remains available as an option.
+- **High-beam strobe while holding the stalk**: strobe starts on PULL and stops on release; the outward-PUSH safety yield is kept. Exclusive with the triple-pull + timer mode.
+- **Slow-scroll rebound fix in the front end**: the viewport guard now stays active during continuous scrolling, so a slow swipe is no longer pulled back when the mobile address bar shrinks.
+
+Earlier accumulated WiFi6–WiFi9 features are all kept: 2–15 s strobe durations and a manual-stop mode, Wi-Fi hotspot auto-sleep, Wi-Fi restored on power-up, Wi-Fi master switch, and the settings-page polling rebound fix.
 
 > [!NOTE]
 > This build includes code ported from the author's internal source: **only the finished `.bin` files are published, this source is not public**. The minimal TLSSC anti-restart fix is still in [upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15).
@@ -108,16 +108,16 @@ packet capture, bilingual UI.
 > [!NOTE]
 > The earlier experimental `shift1` build was rolled back over connectivity reports.
 > SmartShift and CAN GPIO are now back in the latest
-> `v3.29.3-alight-shift-gpio-rebootfix` (corrupt GPIO NVS records fall back to default
+> `v3.29.3-chiptemp` (corrupt GPIO NVS records fall back to default
 > pins, fixing "can't connect"). Use the latest build from Releases.
 
 ---
 
 ## Source code
 
-The complete source tree is in [`source/`](source/), matching the `*-tlssc1-*.bin`
-images at the repository root (v3.29.3 + TLSSC anti-restart + the full lighting
-page and other changes).
+The complete source tree is in [`source/`](source/), matching the latest Release
+build (v3.29.3 + the new UI, full lighting page, Wi-Fi enhancements, TLSSC
+anti-restart and other changes).
 
 - Firmware sketch: `source/firmware/P4can-unlock-more/P4can-unlock-more.ino`
 - Dashboard: `source/firmware/P4can-unlock-more/dashboard_source.html`
@@ -138,15 +138,15 @@ the minimal TLSSC anti-restart fix sent upstream see
 
 | File | Size | Use |
 |---|---|---|
-| `P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin` | 1,521,920 B (1.45 MB) | **Everyday updates.** App partition only, rollback on failure |
-| `P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-full.bin` | 33,554,432 B (32 MB) | **First flash / recovery.** Full image with bootloader and partition table |
+| `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin` | 1,574,240 B (1.50 MB) | **Everyday updates.** App partition only, rollback on failure |
+| `P4can-No-Reboot-v3.29.3-chiptemp-full.bin` | 33,554,432 B (32 MB) | **First flash / recovery.** Full image with bootloader and partition table |
 
 Checksums (latest, verified):
 
 | File | sha256 |
 |---|---|
-| OTA | `51936e140681da03968bfacccaed070b80e7ffd7b780a712db8ea0f5811c0933` |
-| full | `b19cb1226bc9c8be74f010600503f4253197b04ac3f626a78387794225f00165` |
+| OTA | `5e329e0cb1332e80fde09a198db6ddccbc02f7666b01816b577be3b0d2a637f9` |
+| full | `ec5ef552e7e17b2e26cf2c268eabdf00923734e37226667419ea0b1835471c67` |
 
 **Previous stable rollback** (repository root):
 
@@ -158,8 +158,8 @@ Checksums (latest, verified):
 Verify after download:
 
 ```bash
-sha256sum P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin
-# expect: 51936e14...1c0933
+sha256sum P4can-No-Reboot-v3.29.3-chiptemp-ota.bin
+# expect: 5e329e0c...a637f9
 ```
 
 ---
@@ -170,7 +170,7 @@ sha256sum P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-ota.bin
 
 1. Join the P4's hotspot on phone or PC
 2. Open `http://192.168.4.1` → **Settings → Firmware update**
-3. Pick `P4can-unlock-more-v3.29.3-tlssc1-ota.bin`
+3. Pick `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin`
 4. Tap once, confirm, wait for the progress bar to finish and the device to reboot
 
 OTA only writes the app partition — **it cannot change the bootloader, partition
@@ -179,7 +179,7 @@ table or flash parameters**.
 ### `*-full.bin` — first flash / recovery
 
 ```bash
-esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-unlock-more-v3.29.3-alight-shift-gpio-rebootfix-full.bin
+esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-chiptemp-full.bin
 ```
 
 Full image layout (ESP32-P4 differs from S3; `0x0` is blank `0xFF`):
@@ -190,7 +190,7 @@ Full image layout (ESP32-P4 differs from S3; `0x0` is blank `0xFF`):
 | `0x8000` | partition table (magic `AA50`) |
 | `0x10000` | app image (magic `E9`) |
 
-After flashing, confirm the page header reads `v3.29.3-tlssc1`.
+After flashing, confirm the page header reads `v3.29.3-chiptemp`.
 
 ---
 

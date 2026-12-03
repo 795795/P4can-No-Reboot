@@ -17,20 +17,18 @@
 
 ---
 
-## 最新版更新（v3.29.3-ui-final）
+## 最新版更新（v3.29.3-chiptemp）
 
-最新成品发布在 [Releases 页面](https://github.com/baicyber/P4can-No-Reboot/releases/latest)，
+最新成品发布在 [Releases 页面](https://github.com/baicyber/P4can-No-Reboot/releases/latest)，当前 tag 为 `v3.29.3-chiptemp`。
 
-本版为**纯前端界面更新**，后端 CAN / API / 免重启逻辑零改动，已完整编译验证；灯光整页、SmartShift、CAN GPIO 改针脚、免重启再修复等既有功能全部保留。本次新增：
+本版相对 `v3.29.3-nr-wifi9-pollfix` 新增，已完整编译验证；之前的新 UI、灯光、SmartShift、CAN GPIO 改针脚、免重启等既有功能全部保留：
 
-- **云哨兵风格视觉**：石板蓝底 + 青蓝主色、扁平细边框、克制字重。
-- **控制页重组**：按使用逻辑分为快捷入口 / 驾驶 / 车辆 / P4 原生，删除冗余图例与统计条。
-- **快捷入口卡片**：图标 + 文字同排，更紧凑精致。
-- **右上角外观切换**：f50 风格三态循环（自动 / 浅色 / 深色），与设置页同步。
-- **电池预热与顶部温度胶囊**：新增预热功能，顶部显示电池温度。
-- **上电免重启增强**：让出更多通道，上电帧优先级调至更前，新增诊断计数。
-- **显示名**改为「0x331 补发」。
-- **WIFI增强**：新增WiFi中继和WiFi关闭功能。
+- **顶栏板载芯片温度**：新增 `board_temp.h` 与 `/api/system/chip-temp`，顶栏由电池包温度改为 P4-CAN 板载 ESP32-P4 芯片温度。
+- **后雾灯左滚轮三击**：2.5 秒窗口内三次按压触发，不再读音量位 `d2`，避免误把音乐调小；旧手势保留为可选。
+- **远光按住拨杆爆闪**：按住起闪、松手停，往外 PUSH 的安全让位保留；与三连拨 + 时长模式二选一。
+- **前端慢滑回滚修复**：持续滑动时保持 viewport 守卫，避免慢滑被地址栏收缩拉回旧位置。
+
+更早的 WiFi6–WiFi9 累积功能（爆闪 2–15 秒与手动停止档、热点自动休眠、上电恢复 WiFi、Wi-Fi 总开关、设置页轮询弹回修复等）全部保留。
 
 > [!NOTE]
 > 本版含 [P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock) 作者内测源码移植的功能，**（仅灯光和UI部分没开源，其余全部开源可查，需要等上游先开源）**；仅做过小范围实车测试，请自行评估风险。TLSSC 免重启的最小修复仍见 [upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15)。
@@ -92,6 +90,20 @@ ESP 关闭/维护模式）、网页 OTA 升级、Wi-Fi 中继、抓包页、中�
 ## 下载
 
 **最新版（推荐）** 在 [Releases 页面](https://github.com/baicyber/P4can-No-Reboot/releases/latest) 下载：
+
+| 文件 | 大小 | 用途 |
+|---|---|---|
+| `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin` | 1,574,240 B（1.50 MB） | **日常升级**：只写 app 分区，失败可回滚 |
+| `P4can-No-Reboot-v3.29.3-chiptemp-full.bin` | 33,554,432 B（32 MB） | **首次刷机 / 救砖**：整片镜像，含 bootloader 与分区表 |
+
+校验和（最新版，已核对）：
+
+| 文件 | sha256 |
+|---|---|
+| OTA | `5e329e0cb1332e80fde09a198db6ddccbc02f7666b01816b577be3b0d2a637f9` |
+| full | `ec5ef552e7e17b2e26cf2c268eabdf00923734e37226667419ea0b1835471c67` |
+
+刷完请确认页面顶部版本号为 `v3.29.3-chiptemp`。
 
 ---
 
