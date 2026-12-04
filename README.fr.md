@@ -41,12 +41,16 @@ anti-redémarrage — sont conservées :
 - **Température du chipset de la carte dans la barre supérieure** : ajout de `board_temp.h` et de
   `/api/system/chip-temp` ; la barre affiche désormais la température de l'ESP32-P4 de la carte
   P4-CAN au lieu de celle de la batterie.
-- **Brouillard arrière : triple clic sur la molette gauche** : trois pressions dans une fenêtre de
-  2,5 s ; le bit de volume `d2` n'est plus lu, la musique n'est plus baissée. L'ancien geste reste
+- **Brouillard arrière : double clic sur la molette gauche** : deux pressions dans une fenêtre de
+  1 s ; le bit de volume `d2` n'est plus lu, la musique n'est plus baissée. L'ancien geste reste
   disponible en option.
-- **Feu de route : maintenir le levier pour le strobe, relâcher pour arrêter** : le strobe démarre
-  sur PULL et s'arrête au relâchement ; la priorité sécurité du PUSH vers l'extérieur est conservée.
-  Mode exclusif avec le mode triple-pull + durée.
+- **Quatre déclencheurs de strobe pour les feux de route** (Réglages → Éclairage) :
+  - *Triple-pull* (par défaut) : tirer 3 fois rapidement le levier, arrêt automatique après la durée choisie (0 = arrêt manuel).
+  - *Maintenir le levier* : le strobe démarre sur PULL et s'arrête au relâchement ; la priorité sécurité du PUSH vers l'extérieur est conservée, la durée n'est pas utilisée.
+  - *Molette gauche x4* : presser 4 fois la molette gauche (lecture/pause) pour démarrer, 4 fois de nouveau pour arrêter — le seul mode disponible sur les **Highland / Juniper** sans levier.
+  - *Triple-pull + maintien* : les deux gestes fonctionnent ensemble (les impulsions courtes comptent pour le triple-pull, un maintien réel de 220 ms ou plus bascule en mode maintien).
+- **Les véhicules sans levier ne sont plus grisés** : l'interrupteur de strobe fonctionne dès que la voiture diffuse `0x3C2 MUX1`, et le déclencheur retombe automatiquement sur *Molette gauche x4* quand il n'y a pas de levier.
+- **Vitesse de strobe réglable** : un curseur règle 40-250 ms par demi-période (env. 2-12,5 Hz), 70 ms par défaut, à gauche = plus rapide. Corrige aussi les trois causes de scintillement irrégulier : dérive de phase, battement manqué à l'échéance et attente de 20 ms après un échec d'émission.
 - **Correction du rebond au défilement lent** : le garde-fou du viewport reste actif pendant le
   défilement continu ; un swipe lent n'est plus ramené en arrière quand la barre d'adresse mobile
   se réduit.
@@ -140,28 +144,21 @@ relais Wi-Fi, page de capture de trames, interface bilingue (pour l'instant chin
 
 | Fichier | Taille | Usage |
 |---|---|---|
-| `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin` | 1 574 240 B (1,50 Mo) | **Mises à jour courantes.** Partition app uniquement, rollback en cas d'échec |
-| `P4can-No-Reboot-v3.29.3-chiptemp-full.bin` | 33 554 432 B (32 Mo) | **Premier flash / récupération.** Image complète avec bootloader et table de partitions |
+| `P4can-No-Reboot-v3.29.3-trig4-ota.bin` | 1 578 288 B (1,51 Mo) | **Mises à jour courantes.** Partition app uniquement, rollback en cas d'échec |
+| `P4can-No-Reboot-v3.29.3-trig4-full.bin` | 33 554 432 B (32 Mo) | **Premier flash / récupération.** Image complète avec bootloader et table de partitions |
 
 Checksums (dernière version, vérifiés) :
 
 | Fichier | sha256 |
 |---|---|
-| OTA | `5e329e0cb1332e80fde09a198db6ddccbc02f7666b01816b577be3b0d2a637f9` |
-| full | `ec5ef552e7e17b2e26cf2c268eabdf00923734e37226667419ea0b1835471c67` |
-
-**Ancienne version stable de repli** (racine du dépôt) :
-
-| Fichier | Taille | sha256 |
-|---|---|---|
-| `P4can-unlock-more-v3.29.3-tlssc1-ota.bin` | 1 486 240 B | `4f6afb8309fdb25a6ff7b302d68924d000d9642b37b69ad331d43d81356fd35b` |
-| `P4can-unlock-more-v3.29.3-tlssc1-full.bin` | 33 554 432 B | `bb61551f791192d6b1ef16312865e88e5f35bb786014e83dd25c2a074a34a462` |
+| OTA | `28e6e98a994522284b4cfc4040ce651b7be7898352206d27e480df7cf601fb01` |
+| full | `5db77cf9ae68c8cebf898c0a9aed08f3ef432bffc4064b67246d40e242f34d8b` |
 
 Vérifiez après téléchargement :
 
 ```bash
-sha256sum P4can-No-Reboot-v3.29.3-chiptemp-ota.bin
-# doit afficher : 5e329e0c...a637f9
+sha256sum P4can-No-Reboot-v3.29.3-trig4-ota.bin
+# doit afficher : 28e6e98a994522284b4cfc4040ce651b7be7898352206d27e480df7cf601fb01
 ```
 
 ---
@@ -172,7 +169,7 @@ sha256sum P4can-No-Reboot-v3.29.3-chiptemp-ota.bin
 
 1. Connectez téléphone/ordinateur au point d'accès Wi-Fi du P4
 2. Ouvrez `http://192.168.4.1` → **Réglages → Mise à jour du firmware**
-3. Sélectionnez `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin`
+3. Sélectionnez `P4can-No-Reboot-v3.29.3-trig4-ota.bin`
 4. Cliquez une fois, cliquez une deuxième fois pour confirmer, attendez la fin de la barre de
    progression et le redémarrage automatique
 
@@ -182,7 +179,7 @@ paramètres flash**.
 ### Image complète `*-full.bin` — premier flash / récupération
 
 ```bash
-esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-chiptemp-full.bin
+esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-trig4-full.bin
 ```
 
 Layout de l'image complète (ESP32-P4, différent du S3, `0x0` est vide `0xFF`) :

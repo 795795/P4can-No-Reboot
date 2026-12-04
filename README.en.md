@@ -36,8 +36,14 @@ The latest build is on the [Releases page](https://github.com/baicyber/P4can-No-
 New since `v3.29.3-nr-wifi9-pollfix`, fully compiled and verified. All existing features — the new UI, lighting page, SmartShift, CAN GPIO pin remap, anti-restart fixes — are retained:
 
 - **Board chip temperature in the top bar**: added `board_temp.h` and `/api/system/chip-temp`; the top bar now shows the P4-CAN board's ESP32-P4 temperature instead of the battery pack temperature.
-- **Rear fog strobe via triple-click of the left scroll wheel**: three presses within 2.5 s; the volume bit `d2` is no longer read, so music is not turned down. The old gesture remains available as an option.
-- **High-beam strobe while holding the stalk**: strobe starts on PULL and stops on release; the outward-PUSH safety yield is kept. Exclusive with the triple-pull + timer mode.
+- **Rear fog strobe via double-click of the left scroll wheel**: two presses within 1 s; the volume bit `d2` is no longer read, so music is not turned down. The old gesture remains available as an option.
+- **Four selectable high-beam strobe triggers** (Settings → Lighting):
+  - *Triple-pull* (default): pull the stalk 3 times quickly, auto-stop after the chosen duration (0 = manual stop).
+  - *Hold stalk*: strobe starts on PULL and stops on release; the outward-PUSH safety yield is kept, the timer is ignored.
+  - *Left wheel x4*: press the left scroll wheel (play/pause) 4 times to start, another 4 to stop — the only mode available on stalkless **Highland / Juniper**.
+  - *Triple-pull + hold*: both gestures work at once (short pulls count toward triple-pull, a real hold of 220 ms or more switches to hold mode).
+- **Stalkless cars are no longer greyed out**: the strobe switch works as soon as the car broadcasts `0x3C2 MUX1`, and the trigger auto-falls back to *Left wheel x4* when no stalk exists.
+- **Adjustable strobe speed**: a slider sets 40-250 ms per half period (approx. 2-12.5 Hz), default 70 ms, left = faster. Also fixes the three causes of uneven flashing: phase drift, dropped beats at the deadline, and a 20 ms grid wait after a failed TX.
 - **Slow-scroll rebound fix in the front end**: the viewport guard now stays active during continuous scrolling, so a slow swipe is no longer pulled back when the mobile address bar shrinks.
 
 Earlier accumulated WiFi6–WiFi9 features are all kept: 2–15 s strobe durations and a manual-stop mode, Wi-Fi hotspot auto-sleep, Wi-Fi restored on power-up, Wi-Fi master switch, and the settings-page polling rebound fix.
@@ -138,28 +144,21 @@ the minimal TLSSC anti-restart fix sent upstream see
 
 | File | Size | Use |
 |---|---|---|
-| `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin` | 1,574,240 B (1.50 MB) | **Everyday updates.** App partition only, rollback on failure |
-| `P4can-No-Reboot-v3.29.3-chiptemp-full.bin` | 33,554,432 B (32 MB) | **First flash / recovery.** Full image with bootloader and partition table |
+| `P4can-No-Reboot-v3.29.3-trig4-ota.bin` | 1,578,288 B (1.51 MB) | **Everyday updates.** App partition only, rollback on failure |
+| `P4can-No-Reboot-v3.29.3-trig4-full.bin` | 33,554,432 B (32 MB) | **First flash / recovery.** Full image with bootloader and partition table |
 
 Checksums (latest, verified):
 
 | File | sha256 |
 |---|---|
-| OTA | `5e329e0cb1332e80fde09a198db6ddccbc02f7666b01816b577be3b0d2a637f9` |
-| full | `ec5ef552e7e17b2e26cf2c268eabdf00923734e37226667419ea0b1835471c67` |
-
-**Previous stable rollback** (repository root):
-
-| File | Size | sha256 |
-|---|---|---|
-| `P4can-unlock-more-v3.29.3-tlssc1-ota.bin` | 1,486,240 B | `4f6afb8309fdb25a6ff7b302d68924d000d9642b37b69ad331d43d81356fd35b` |
-| `P4can-unlock-more-v3.29.3-tlssc1-full.bin` | 33,554,432 B | `bb61551f791192d6b1ef16312865e88e5f35bb786014e83dd25c2a074a34a462` |
+| OTA | `28e6e98a994522284b4cfc4040ce651b7be7898352206d27e480df7cf601fb01` |
+| full | `5db77cf9ae68c8cebf898c0a9aed08f3ef432bffc4064b67246d40e242f34d8b` |
 
 Verify after download:
 
 ```bash
-sha256sum P4can-No-Reboot-v3.29.3-chiptemp-ota.bin
-# expect: 5e329e0c...a637f9
+sha256sum P4can-No-Reboot-v3.29.3-trig4-ota.bin
+# expect: 28e6e98a994522284b4cfc4040ce651b7be7898352206d27e480df7cf601fb01
 ```
 
 ---
@@ -170,7 +169,7 @@ sha256sum P4can-No-Reboot-v3.29.3-chiptemp-ota.bin
 
 1. Join the P4's hotspot on phone or PC
 2. Open `http://192.168.4.1` → **Settings → Firmware update**
-3. Pick `P4can-No-Reboot-v3.29.3-chiptemp-ota.bin`
+3. Pick `P4can-No-Reboot-v3.29.3-trig4-ota.bin`
 4. Tap once, confirm, wait for the progress bar to finish and the device to reboot
 
 OTA only writes the app partition — **it cannot change the bootloader, partition
@@ -179,7 +178,7 @@ table or flash parameters**.
 ### `*-full.bin` — first flash / recovery
 
 ```bash
-esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-chiptemp-full.bin
+esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-trig4-full.bin
 ```
 
 Full image layout (ESP32-P4 differs from S3; `0x0` is blank `0xFF`):
