@@ -27,16 +27,23 @@ Firmware prêt à flasher pour la carte Tesla CAN **Waveshare ESP32-P4 WiFi6 3×
 
 ---
 
-## Nouveautés (v3.29.3-chiptemp)
+## Nouveautés (v3.29.3-kl22)
 
 **[中文](README.md) · [English](README.en.md)**
 
 La dernière version est sur la [page Releases](https://github.com/baicyber/P4can-No-Reboot/releases/latest) ;
-le tag actuel est `v3.29.3-chiptemp`.
+le tag actuel est `v3.29.3-kl22`.
 
-Nouveautés depuis `v3.29.3-nr-wifi9-pollfix`, entièrement compilées et vérifiées. Toutes les fonctions
-existantes — nouvelle interface, page d'éclairage, SmartShift, remappage CAN GPIO, corrections
-anti-redémarrage — sont conservées :
+Nouveautés depuis la release précédente `v3.29.3-chiptemp`, entièrement compilées et vérifiées ;
+toutes les fonctions existantes — nouvelle interface, page d'éclairage, remappage CAN GPIO,
+correctifs anti-redémarrage, température du chipset — sont conservées :
+
+- **Summon à distance illimitée (le point principal)** : la voiture visait jusqu'ici la position transmise par votre téléphone, rafraîchie seulement toutes les dix secondes ou plus — quand elle se figeait, la voiture s'arrêtait au bout d'une trentaine de mètres. Elle utilise désormais sa propre position, renvoyée dix fois par seconde : ce plafond de 30 m disparaît, et l'ancienne limite de distance dans les réglages est elle aussi levée.
+- **Changement de rapport automatique, nouveau moteur** : maintenez le frein et tournez le volant à gauche ou à droite — le rapport change tout seul. Les anciennes voitures parlent `0x229`, la Model 3 rafraîchie / le nouveau Model Y parlent `0x678`, détection automatique ; un changement par appui sur le frein, et en P il attend que le feu stop s'allume réellement. L'ancien moteur est supprimé intégralement, sans retour arrière.
+- **Sièges avant : réglage / mémorisation** : maintenez les flèches du panneau pour déplacer le siège, enregistrez deux positions, rappelez-les d'un geste ; rien ne bouge si le siège est vide ou la ceinture non bouclée. L'auteur l'a étiqueté « en cours de mise au point » — le retour de position reste à confirmer sur véhicule réel.
+- **Traductions complétées** : environ soixante-dix chaînes encore en anglais sont traduites, les motifs de refus et les lignes d'état se lisent maintenant normalement.
+
+Les changements d'éclairage / d'interface ci-dessous datent de `v3.29.3-chiptemp` et sont tous conservés :
 
 - **Température du chipset de la carte dans la barre supérieure** : ajout de `board_temp.h` et de
   `/api/system/chip-temp` ; la barre affiche désormais la température de l'ESP32-P4 de la carte
@@ -58,6 +65,9 @@ anti-redémarrage — sont conservées :
 Les fonctions accumulées des versions WiFi6 à WiFi9 sont toutes conservées : durées de strobe 2–15 s
 et arrêt manuel, veille automatique du point d'accès Wi-Fi, Wi-Fi rétabli à la mise sous tension,
 interrupteur général Wi-Fi, et correction du toggle de réglages qui revenait à off à cause du polling.
+
+> [!IMPORTANT]
+> **Les réglages SmartShift reviennent aux valeurs par défaut après le flash** — le moteur et sa clé de stockage ont changé tous les deux, les anciens réglages ne sont pas repris. Ouvrez une fois « Réglages → SmartShift » après le flash ; par défaut : 5 km/h, coupure dure à 10 km/h, refroidissement 1000 ms, un changement par appui sur le frein.
 
 > [!NOTE]
 > Cette version contient du code porté depuis la source interne de l'auteur : **seuls les fichiers
@@ -131,7 +141,7 @@ relais Wi-Fi, page de capture de trames, interface bilingue (pour l'instant chin
 > [!NOTE]
 > D'anciennes versions expérimentales `shift1` (remappage CAN GPIO + SmartShift) avaient été retirées
 > pour des problèmes de compatibilité de connexion. SmartShift et CAN GPIO sont de retour dans la
-> dernière version `v3.29.3-chiptemp` (les enregistrements GPIO NVS corrompus
+> dernière version `v3.29.3-kl22` (les enregistrements GPIO NVS corrompus
 > retombent sur les broches par défaut, corrigeant le « ne se connecte pas »). Utilisez la dernière
 > version de Releases.
 
@@ -144,21 +154,21 @@ relais Wi-Fi, page de capture de trames, interface bilingue (pour l'instant chin
 
 | Fichier | Taille | Usage |
 |---|---|---|
-| `P4can-No-Reboot-v3.29.3-trig4-ota.bin` | 1 578 288 B (1,51 Mo) | **Mises à jour courantes.** Partition app uniquement, rollback en cas d'échec |
-| `P4can-No-Reboot-v3.29.3-trig4-full.bin` | 33 554 432 B (32 Mo) | **Premier flash / récupération.** Image complète avec bootloader et table de partitions |
+| `P4can-No-Reboot-v3.29.3-kl22-ota.bin` | 1 611 584 B (1,54 Mo) | **Mises à jour courantes.** Partition app uniquement, rollback en cas d'échec |
+| `P4can-No-Reboot-v3.29.3-kl22-full.bin` | 33 554 432 B (32 Mo) | **Premier flash / récupération.** Image complète avec bootloader et table de partitions |
 
 Checksums (dernière version, vérifiés) :
 
 | Fichier | sha256 |
 |---|---|
-| OTA | `28e6e98a994522284b4cfc4040ce651b7be7898352206d27e480df7cf601fb01` |
-| full | `5db77cf9ae68c8cebf898c0a9aed08f3ef432bffc4064b67246d40e242f34d8b` |
+| OTA | `cdf01309cab3203bdea347eec71903785fd25c24b2012c01128ebce6ea8f7743` |
+| full | `e738bac355b60a461f51e1239feb6f1779b29426f1a1431d04f32bd7b535be31` |
 
 Vérifiez après téléchargement :
 
 ```bash
-sha256sum P4can-No-Reboot-v3.29.3-trig4-ota.bin
-# doit afficher : 28e6e98a994522284b4cfc4040ce651b7be7898352206d27e480df7cf601fb01
+sha256sum P4can-No-Reboot-v3.29.3-kl22-ota.bin
+# doit afficher : cdf01309cab3203bdea347eec71903785fd25c24b2012c01128ebce6ea8f7743
 ```
 
 ---
@@ -169,7 +179,7 @@ sha256sum P4can-No-Reboot-v3.29.3-trig4-ota.bin
 
 1. Connectez téléphone/ordinateur au point d'accès Wi-Fi du P4
 2. Ouvrez `http://192.168.4.1` → **Réglages → Mise à jour du firmware**
-3. Sélectionnez `P4can-No-Reboot-v3.29.3-trig4-ota.bin`
+3. Sélectionnez `P4can-No-Reboot-v3.29.3-kl22-ota.bin`
 4. Cliquez une fois, cliquez une deuxième fois pour confirmer, attendez la fin de la barre de
    progression et le redémarrage automatique
 
@@ -179,7 +189,7 @@ paramètres flash**.
 ### Image complète `*-full.bin` — premier flash / récupération
 
 ```bash
-esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-trig4-full.bin
+esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-kl22-full.bin
 ```
 
 Layout de l'image complète (ESP32-P4, différent du S3, `0x0` est vide `0xFF`) :
@@ -191,7 +201,7 @@ Layout de l'image complète (ESP32-P4, différent du S3, `0x0` est vide `0xFF`) 
 | `0x10000` | image applicative (magic `E9`) |
 
 Après flashage, vérifiez que la version affichée en haut de la page est
-`v3.29.3-chiptemp`.
+`v3.29.3-kl22`.
 
 ---
 

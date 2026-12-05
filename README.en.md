@@ -27,13 +27,20 @@ source tree is in the [`source/`](source/) subdirectory.
 
 ---
 
-## What's new (v3.29.3-chiptemp)
+## What's new (v3.29.3-kl22)
 
 **[中文](README.md) · [Français](README.fr.md)**
 
-The latest build is on the [Releases page](https://github.com/baicyber/P4can-No-Reboot/releases/latest); the current tag is `v3.29.3-chiptemp`.
+The latest build is on the [Releases page](https://github.com/baicyber/P4can-No-Reboot/releases/latest); the current tag is `v3.29.3-kl22`.
 
-New since `v3.29.3-nr-wifi9-pollfix`, fully compiled and verified. All existing features — the new UI, lighting page, SmartShift, CAN GPIO pin remap, anti-restart fixes — are retained:
+New since the previous release `v3.29.3-chiptemp`, fully compiled and verified. The new UI, lighting page, CAN GPIO pin remap, anti-restart fixes and the chip temperature in the top bar are all retained:
+
+- **Unlimited-range summon (the headline)**: the car used to aim at the position your phone reported, which only refreshed every 10-plus seconds — if it froze, the car simply stopped after about 30 m. It now uses the car's own position and re-sends it 10 times a second, so that 30 m ceiling is gone, and the old distance cap in Settings is lifted as well.
+- **Automatic shifting, new engine**: hold the brake and turn the wheel left or right — the gear changes by itself. Older cars speak `0x229`, the refreshed Model 3 / new Model Y speak `0x678`, detected automatically; one shift per brake press, and in P it waits until the brake light actually comes on. The previous engine is deleted outright, no fallback.
+- **Front seat adjust / memory**: hold the arrows on the panel to move the seat, store two positions, recall with one tap; it does nothing when the seat is empty or the belt is unbuckled. The author labels it "in testing" — position feedback still needs a real-car check.
+- **Translations filled in**: about seventy remaining untranslated strings are now translated, so denial reasons and status lines read properly.
+
+The lighting / UI round below has been in since `v3.29.3-chiptemp` and is fully retained:
 
 - **Board chip temperature in the top bar**: added `board_temp.h` and `/api/system/chip-temp`; the top bar now shows the P4-CAN board's ESP32-P4 temperature instead of the battery pack temperature.
 - **Rear fog strobe via double-click of the left scroll wheel**: two presses within 1 s; the volume bit `d2` is no longer read, so music is not turned down. The old gesture remains available as an option.
@@ -47,6 +54,9 @@ New since `v3.29.3-nr-wifi9-pollfix`, fully compiled and verified. All existing 
 - **Slow-scroll rebound fix in the front end**: the viewport guard now stays active during continuous scrolling, so a slow swipe is no longer pulled back when the mobile address bar shrinks.
 
 Earlier accumulated WiFi6–WiFi9 features are all kept: 2–15 s strobe durations and a manual-stop mode, Wi-Fi hotspot auto-sleep, Wi-Fi restored on power-up, Wi-Fi master switch, and the settings-page polling rebound fix.
+
+> [!IMPORTANT]
+> **SmartShift settings reset to defaults after flashing** — the engine and its storage key both changed, so old settings are not carried over. Open Settings → SmartShift once after flashing; defaults are 5 km/h limit, 10 km/h hard cut, 1000 ms cooldown, one shift per brake press.
 
 > [!NOTE]
 > This build includes code ported from the author's internal source: **only the finished `.bin` files are published, this source is not public**. The minimal TLSSC anti-restart fix is still in [upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15).
@@ -114,7 +124,7 @@ packet capture, bilingual UI.
 > [!NOTE]
 > The earlier experimental `shift1` build was rolled back over connectivity reports.
 > SmartShift and CAN GPIO are now back in the latest
-> `v3.29.3-chiptemp` (corrupt GPIO NVS records fall back to default
+> `v3.29.3-kl22` (corrupt GPIO NVS records fall back to default
 > pins, fixing "can't connect"). Use the latest build from Releases.
 
 ---
@@ -144,21 +154,21 @@ the minimal TLSSC anti-restart fix sent upstream see
 
 | File | Size | Use |
 |---|---|---|
-| `P4can-No-Reboot-v3.29.3-trig4-ota.bin` | 1,578,288 B (1.51 MB) | **Everyday updates.** App partition only, rollback on failure |
-| `P4can-No-Reboot-v3.29.3-trig4-full.bin` | 33,554,432 B (32 MB) | **First flash / recovery.** Full image with bootloader and partition table |
+| `P4can-No-Reboot-v3.29.3-kl22-ota.bin` | 1,611,584 B (1.54 MB) | **Everyday updates.** App partition only, rollback on failure |
+| `P4can-No-Reboot-v3.29.3-kl22-full.bin` | 33,554,432 B (32 MB) | **First flash / recovery.** Full image with bootloader and partition table |
 
 Checksums (latest, verified):
 
 | File | sha256 |
 |---|---|
-| OTA | `28e6e98a994522284b4cfc4040ce651b7be7898352206d27e480df7cf601fb01` |
-| full | `5db77cf9ae68c8cebf898c0a9aed08f3ef432bffc4064b67246d40e242f34d8b` |
+| OTA | `cdf01309cab3203bdea347eec71903785fd25c24b2012c01128ebce6ea8f7743` |
+| full | `e738bac355b60a461f51e1239feb6f1779b29426f1a1431d04f32bd7b535be31` |
 
 Verify after download:
 
 ```bash
-sha256sum P4can-No-Reboot-v3.29.3-trig4-ota.bin
-# expect: 28e6e98a994522284b4cfc4040ce651b7be7898352206d27e480df7cf601fb01
+sha256sum P4can-No-Reboot-v3.29.3-kl22-ota.bin
+# expect: cdf01309cab3203bdea347eec71903785fd25c24b2012c01128ebce6ea8f7743
 ```
 
 ---
@@ -169,7 +179,7 @@ sha256sum P4can-No-Reboot-v3.29.3-trig4-ota.bin
 
 1. Join the P4's hotspot on phone or PC
 2. Open `http://192.168.4.1` → **Settings → Firmware update**
-3. Pick `P4can-No-Reboot-v3.29.3-trig4-ota.bin`
+3. Pick `P4can-No-Reboot-v3.29.3-kl22-ota.bin`
 4. Tap once, confirm, wait for the progress bar to finish and the device to reboot
 
 OTA only writes the app partition — **it cannot change the bootloader, partition
@@ -178,7 +188,7 @@ table or flash parameters**.
 ### `*-full.bin` — first flash / recovery
 
 ```bash
-esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-trig4-full.bin
+esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-kl22-full.bin
 ```
 
 Full image layout (ESP32-P4 differs from S3; `0x0` is blank `0xFF`):
@@ -189,7 +199,7 @@ Full image layout (ESP32-P4 differs from S3; `0x0` is blank `0xFF`):
 | `0x8000` | partition table (magic `AA50`) |
 | `0x10000` | app image (magic `E9`) |
 
-After flashing, confirm the page header reads `v3.29.3-chiptemp`.
+After flashing, confirm the page header reads `v3.29.3-kl22`.
 
 ---
 
