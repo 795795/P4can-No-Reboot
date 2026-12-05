@@ -13,12 +13,19 @@ Based on [P4can-universal-unlock](https://github.com/06066060606060/P4can-univer
 `v3.29.3`, with a new **More features** page and a firmware-update panel that
 actually works end to end.
 
+On top of that it now does: **summon without the 30 m limit**, **automatic
+shifting** (brake + turn the wheel), **front seat adjustment / memory**, a full
+**lighting page**, **Wi-Fi relay**, and **packet capture to CSV**.
+
 <img src="docs/img/more-home.png" width="320" alt="More features page">
 
 ## Status — read this first
 
 | | Status | Notes |
 |---|---|---|
+| Summon range unlock | ✅ works | rewrites the `0x3DB` phone coordinate and keeps a 10 Hz heartbeat; YL is not supported |
+| Automatic shifting (SmartShift) | ✅ works | brake + steer to shift, one request per brake press; `0x229` on legacy 3 / Y, `0x678` on Highland / new Y |
+| Front seat adjust / memory | 🧪 trial | reads position, hold-to-move, save / recall; upstream marks it "under debug", needs a real car |
 | More features page | ✅ works | 3 groups / **7 entries** + **TLSSC anti-restart**, bilingual; only what Settings does not already have |
 | Firmware update (OTA) | ✅ works | upload a `.bin` in the browser, A/B partitions, rollback on failure |
 | Local simulator | ✅ works | `sim/p4can-sim.html`, open it directly; three CAN buses up, no module installed |
@@ -189,6 +196,61 @@ underneath states the outcome.
 
 ## What is inside
 
+**Summon range unlock** — stock summon treats the GPS the phone sends up as "where
+I am", so the car only knows the distance and stops after about thirty metres. This
+firmware swaps `0x3DB UI_phoneLocationStatus` (the phone position the car believes
+in) for `0x309 UI_locationStatus` (the car's own GPS) before forwarding it, and keeps
+re-sending at 10 Hz, so the car always thinks the phone is right next to it. Both
+frames share the same field layout — lat `0|28`, lon `28|29`, signed 1e-6 little
+endian — and only those two spans are touched; the precision bits in byte7 and the
+`0x3DC` goal point stay as they are. It only transmits when a stock `0x3DB` arrived
+within the last 5 s and the car coordinate is fresh, through the same TX barrier.
+The switch lives in NVS `sruOn`; state is in the `sru` block of
+`GET /api/feifan/status`, writes go to `POST /api/feifan/config?id=sru`. Diagnostics:
+`goalM` (car to goal, near 0 at arrival), `stockM` (stock phone distance), `hb`
+(heartbeat count), `modified` (rewritten frames). Releasing the button still stops
+the car — that is the stock deadman and it is **not** bypassed. YL (Party + VH
+wiring) is not supported and reports `unsupported`. An earlier experiment that used
+the `0x399` leash bit plus the `0x3F8` SPR bit to auto-continue every 35 m never
+fired on a real car (`relayN=0`) and was removed.
+
+**Automatic shifting (SmartShift)** — the previous engine was 18 KB and never really
+supported the `0x678` channel on Highland / new Y. This version replaces it wholesale
+with the layered implementation from
+[kl79613/P4can-automatic-shifting](https://github.com/kl79613/P4can-automatic-shifting)
+(V22 dynamic park angle gate); the old code, NVS layout and page controls are gone.
+Usage is one line: **hold the brake, turn the wheel left or right, the gear changes.**
+- Protocol: AUTO picks by the profile locked at boot (legacy 3 / Y → `0x229`,
+  Highland / new Y → `0x678`); you can pin it manually on the page.
+- One request per brake press: `BrakeEpochTracker` only opens on a release → press
+  edge, waits 1500 ms for confirmation, and a P-gear escape adds 50 frames × 20 ms.
+  Toggling the switch off and on does **not** reset that interlock.
+- Candidate order: stock pair (`0x255` + `0x12B`) → radar (`0x20E` / `0x22E`) →
+  manual steering angle → P-gear dynamic park angle gate.
+- The park gate only counts a corner sensor closer than the side gate (30 cm by
+  default), and picks R instead of D when the rear is clearly more open than the
+  front (180 cm by default).
+- P-gear brake-light sync: the micro-switch edge only arms the request; the frame
+  goes out once `0x3E2 / 0x3E3` turns 0 → 1.
+- Safety defaults: 5 km/h action limit, 10 km/h hard cut, 1000 ms cooldown.
+- Panel: 8 status rows, 5 switches, 9 numbers, one protocol dropdown. Endpoints
+  `GET /api/smartshift/stats` and `POST /api/smartshift/update`, schema
+  `p4can.gear-shift.control.v1`.
+- **Old settings are not migrated**: NVS moved from `features/autoShiftCfg` to
+  `gearshift/cfg_v1`, so after flashing everything is back to default (off) and the
+  switch has to be turned on again.
+
+**Front seat adjust / memory** — position comes from `0x4E2 / 0x4E3` m5 (Track /
+Back / Lift / Tilt, 12-bit signed each, `0xFFF` = unavailable) for both sides.
+Requests go out on `0x4F3`, writing only this side's 8 bits so the other side's
+in-flight request is never cleared, with the adjustment-source field written as 1
+(driver) or 2 (passenger). Occupancy and buckle come from `0x31A / 0x3C3`; a physical
+button press (`0x3C2 / 0x3C3`) makes the firmware yield immediately. The panel has a
+driver / passenger switch, 8 hold-to-move keys, save / recall / stop and two auto
+switches. Auto recall is passenger-only, P-gear-only, off by default, capped at 25 s.
+The upstream marks this "under debug" — whether the position frames actually move and
+whether the car accepts a foreign `0x4F3` still needs a real car.
+
 **More features page** — 3 groups / 7 entries + TLSSC anti-restart:
 
 | Group | Count | Contents |
@@ -218,16 +280,25 @@ drop, size/magic pre-checks, tap-twice confirmation, upload progress and
 
 **Lighting page** — a standalone page (Settings → Lighting) ported verbatim from
 the author's v3.35.6 `lighting_reference_pure.h`. Four items: manual high beam
-under AP (BODY `0x3E9` DAS bit, **no `0x249`**), high-beam strobe (three quick
-stalk pulls to start, 70 ms on/off on BODY `0x249`), rear-fog strobe (right
-scroll-wheel held + left wheel down, 20 flashes at 100 ms on BODY `0x273` d2
-bit7), and dynamic brake lights (0/off, 1/light, 2/hard, merging `0x145` +
-`0x39D` into BODY `0x3E9` d2 bit6). Rear fog passes byte0 through untouched —
-the author found that writing byte0 fires "accessory on + lights on" and resets
-the driver profile. All sends go through the TX barrier and the epoch gate;
-`lighting249OwnerPure` arbitrates `0x249` so the turn signal yields to the
-strobe. Config lives in NVS; endpoints are `/api/lighting/stats` and
-`/api/lighting/update`.
+under AP (BODY `0x3E9` DAS bit, **no `0x249`**; stalk-less cars do not get this
+row), high-beam strobe, rear-fog strobe and dynamic brake lights (0/off, 1/light,
+2/hard, merging `0x145` + `0x39D` into BODY `0x3E9` d2 bit6).
+
+The strobe takes four trigger modes: three quick stalk pulls, hold the stalk,
+left scroll wheel ×4 (the only option on cars without a stalk), or a combined mode
+where short pulls accumulate into a triple and a real hold (≥220 ms) switches to
+hold-to-flash. Rear fog now fires on a **double press of the left scroll wheel**
+(driver profile recall is not disturbed); the old gesture — hold the right wheel
+and scroll the left one down — is still selectable. Strobe rate is a slider from
+40 to 250 ms (roughly 2–12.5 Hz), 70 ms by default, on BODY `0x249`.
+
+Rear fog only touches d2 bit7 and passes byte0 through untouched — the author
+found that writing byte0 fires "accessory on + lights on" and resets the driver
+profile. Cars without a stalk no longer see the whole page greyed out; only the
+AP manual-high-beam row stays disabled because it needs a stalk. All sends go
+through the TX barrier and the epoch gate; `lighting249OwnerPure` arbitrates
+`0x249` so the turn signal yields to the strobe. Config lives in NVS; endpoints are
+`/api/lighting/stats` and `/api/lighting/update`.
 
 **Wi-Fi relay** — the access point used to be the only radio mode, so a phone
 joined to `P4-CAN` had no internet. The wireless page now takes your home SSID and
@@ -303,6 +374,11 @@ substitute for hardware testing.
 
 ```text
 firmware/P4can-unlock-more/   sketch (.ino, headers, dashboard)
+  automatic_shift/            shifting engine, candidate layer, policy, runtime, web contract
+  seat_control.h|_pure.h      front seat adjust / memory
+  summon_range_unlock.h       summon coordinate rewrite + heartbeat
+  board_temp.h                header chip temperature
+  lighting/                   standalone lighting page (high beam / rear fog / brake lights)
 tools/more/                   generators, injectors, packer, simulator builder
 data/feifan-menu-data.json    141 candidate entries, 44 bit-fields, command/API tables (page shows 7)
 docs/                         FEATURES / PROTOCOL / OTA / REVERSE
@@ -346,11 +422,26 @@ scheme. `ota_0` / `ota_1` are `0x480000` (4.5 MB) each; the per-image ceiling is
   drivetrain and braking domains — try them on a closed course first.
 - `GET /api/feifan/gauge` still returns 503: the 0xB0 cluster / 0x5D9 tyre
   payloads are not decoded.
-- `0x249 / 0x10C / 0x3E2 / 0x3E3` from the design mock-ups appear zero times in
-  either firmware. Those features were rewritten against real bit-fields; the
-  frame IDs are footnotes, do not send them.
+- `0x10C` from the early design mock-ups never appears in either firmware and is
+  not used. `0x249` **is** real: the lighting page transmits it as a multi-master
+  strobe, arbitrated by `lighting249OwnerPure`. `0x3E2 / 0x3E3` are only **read**
+  (brake-light status for the P-gear shift interlock), never written.
 - Partition table, bootloader and flash parameters require a wired flash.
-- No write behaviour has been validated on a real car.
+- Testing is **small-scale**, not every model and scenario: lighting, high beam
+  and rear fog have been driven by the author; automatic shifting has feedback
+  from a legacy Y and a new Y, but the two park-gate numbers (30 cm side, 180 cm
+  rear delta) should be re-checked against your own parking spot.
+- **Automatic shifting does not migrate old settings**: after flashing, SmartShift
+  is back to default (off) and has to be turned on again.
+- **Front seats** are marked "under debug" upstream: whether `0x4E2 / 0x4E3`
+  actually move and whether the car accepts a foreign `0x4F3` are still unverified;
+  auto recall ships disabled.
+- **Summon unlock** does not work on YL (Party + VH wiring), the stock deadman
+  (release to stop) is not bypassed, and the 35 m auto-continue experiment was
+  rolled back.
+- The header temperature is the **board's own chip temperature**, not the pack.
+  The ESP32-P4 TSENS is a narrow stepped range, so extremes may read `—`; nothing
+  else depends on it.
 
 ## Safety
 
