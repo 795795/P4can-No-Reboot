@@ -27,55 +27,63 @@ Firmware prêt à flasher pour la carte Tesla CAN **Waveshare ESP32-P4 WiFi6 3×
 
 ---
 
-## Nouveautés (v3.29.3-kl22)
+## Nouveautés (v3.29.3)
 
 **[中文](README.md) · [English](README.en.md)**
 
 La dernière version est sur la [page Releases](https://github.com/baicyber/P4can-No-Reboot/releases/latest) ;
-le tag actuel est `v3.29.3-kl22`.
+la release actuelle est `v3.29.3-src2`, les fichiers portent `pressp2`.
 
-Nouveautés depuis la release précédente `v3.29.3-chiptemp`, entièrement compilées et vérifiées ;
-toutes les fonctions existantes — nouvelle interface, page d'éclairage, remappage CAN GPIO,
-correctifs anti-redémarrage, température du chipset — sont conservées :
+**Nouveau dans cette version : appui molette droite → P (désactivé par défaut)**
 
-- **Summon à distance illimitée (le point principal)** : la voiture visait jusqu'ici la position transmise par votre téléphone, rafraîchie seulement toutes les dix secondes ou plus — quand elle se figeait, la voiture s'arrêtait au bout d'une trentaine de mètres. Elle utilise désormais sa propre position, renvoyée dix fois par seconde : ce plafond de 30 m disparaît, et l'ancienne limite de distance dans les réglages est elle aussi levée.
-- **Changement de rapport automatique, nouveau moteur** : maintenez le frein et tournez le volant à gauche ou à droite — le rapport change tout seul. Les anciennes voitures parlent `0x229`, la Model 3 rafraîchie / le nouveau Model Y parlent `0x678`, détection automatique ; un changement par appui sur le frein, et en P il attend que le feu stop s'allume réellement. L'ancien moteur est supprimé intégralement, sans retour arrière.
-- **Sièges avant : réglage / mémorisation** : maintenez les flèches du panneau pour déplacer le siège, enregistrez deux positions, rappelez-les d'un geste ; rien ne bouge si le siège est vide ou la ceinture non bouclée. L'auteur l'a étiqueté « en cours de mise au point » — le retour de position reste à confirmer sur véhicule réel.
-- **Traductions complétées** : environ soixante-dix chaînes encore en anglais sont traduites, les motifs de refus et les lignes d'état se lisent maintenant normalement.
+Pressez (sans faire défiler) la molette droite pour passer en P. Ne fonctionne que lorsque la voiture est
+complètement arrêtée, sans frein. Appui simple = passage immédiat ; appui long = maintenir environ 0,6 s.
 
-Les changements d'éclairage / d'interface ci-dessous datent de `v3.29.3-chiptemp` et sont tous conservés :
+- Où : Réglages → SmartShift → dernier élément de la carte molette, « Right wheel press → P », avec
+  Appui simple / Appui long (0,6 s) ; par défaut : désactivé.
+- Le bit de ce bouton a été déduit des trames de l'AP continu et n'a pas encore été confirmé en voiture.
+  La ligne d'état de la carte molette affiche appui / relâché / pas de trame : si elle reste sur
+  « pas de trame », la voiture ne diffuse pas ce bit et la fonction est inutilisable.
+- Déjà en P, maintenir la touche ne vous remet pas en P après être sorti.
 
-- **Température du chipset de la carte dans la barre supérieure** : ajout de `board_temp.h` et de
-  `/api/system/chip-temp` ; la barre affiche désormais la température de l'ESP32-P4 de la carte
-  P4-CAN au lieu de celle de la batterie.
-- **Brouillard arrière : double clic sur la molette gauche** : deux pressions dans une fenêtre de
-  1 s ; le bit de volume `d2` n'est plus lu, la musique n'est plus baissée. L'ancien geste reste
-  disponible en option.
-- **Quatre déclencheurs de strobe pour les feux de route** (Réglages → Éclairage) :
-  - *Triple-pull* (par défaut) : tirer 3 fois rapidement le levier, arrêt automatique après la durée choisie (0 = arrêt manuel).
-  - *Maintenir le levier* : le strobe démarre sur PULL et s'arrête au relâchement ; la priorité sécurité du PUSH vers l'extérieur est conservée, la durée n'est pas utilisée.
-  - *Molette gauche x4* : presser 4 fois la molette gauche (lecture/pause) pour démarrer, 4 fois de nouveau pour arrêter — le seul mode disponible sur les **Highland / Juniper** sans levier.
-  - *Triple-pull + maintien* : les deux gestes fonctionnent ensemble (les impulsions courtes comptent pour le triple-pull, un maintien réel de 220 ms ou plus bascule en mode maintien).
-- **Les véhicules sans levier ne sont plus grisés** : l'interrupteur de strobe fonctionne dès que la voiture diffuse `0x3C2 MUX1`, et le déclencheur retombe automatiquement sur *Molette gauche x4* quand il n'y a pas de levier.
-- **Vitesse de strobe réglable** : un curseur règle 40-250 ms par demi-période (env. 2-12,5 Hz), 70 ms par défaut, à gauche = plus rapide. Corrige aussi les trois causes de scintillement irrégulier : dérive de phase, battement manqué à l'échéance et attente de 20 ms après un échec d'émission.
-- **Correction du rebond au défilement lent** : le garde-fou du viewport reste actif pendant le
-  défilement continu ; un swipe lent n'est plus ramené en arrière quand la barre d'adresse mobile
-  se réduit.
+**Corrigé dans la version précédente (tout est conservé)**
 
-Les fonctions accumulées des versions WiFi6 à WiFi9 sont toutes conservées : durées de strobe 2–15 s
-et arrêt manuel, veille automatique du point d'accès Wi-Fi, Wi-Fi rétabli à la mise sous tension,
-interrupteur général Wi-Fi, et correction du toggle de réglages qui revenait à off à cause du polling.
+- **Le strobe de feux de route fonctionne enfin sur Highland.** Le firmware identifiait la voiture comme
+  « avec commodo » et envoyait sur une voie que la voiture ne lit pas ; il décide maintenant d'après le
+  comportement réel : une voiture qui n'a jamais tiré le commodo passe au bouton de feux de route du volant.
+- **Le strobe d'antibrouillard peut être arrêté en cours.** Un nouveau double appui sur la molette gauche
+  l'arrête immédiatement, avec une trame d'extinction pour éviter qu'il reste allumé.
+
+**Modifié dans la version précédente (tout est conservé)**
+
+- Les déclencheurs de strobe passent de 4 à 3 : triple / maintien / les deux ; « molette gauche ×4 » est retiré.
+  Les trois gestes sont identiques sur les deux types de voiture.
+
+Les fonctions des versions antérieures sont également conservées :
+
+- **Summon sans limite de distance** : position du véhicule, renvoyée dix fois par seconde, le plafond de 30 m disparaît.
+- **Changement de rapport, nouveau moteur** : `0x229` pour les anciennes, `0x678` pour Highland / nouveau Y,
+  détection automatique ; un rapport par appui de frein, et en P il attend le feu stop.
+- **Réglage / mémoire des sièges avant** : flèches maintenues sur le panneau, deux positions, rappel en un geste ;
+  l'auteur le marque « en test ».
+- **Température de la puce dans la barre supérieure** : ESP32-P4 de la carte P4-CAN (`board_temp.h`, `/api/system/chip-temp`).
+- **Véhicules sans commodo plus grisés** : le déclencheur bascule sur le bouton du volant.
+- **Vitesse de strobe réglable** : 40–250 ms (environ 2–12,5 Hz), 70 ms par défaut.
+- **Double appui molette gauche pour l'antibrouillard**, **traductions complètes**, **veille auto du Wi-Fi /
+  restauration à la mise sous tension**, **durées de strobe 2–15 s avec arrêt manuel**, **correctif de rebond
+  du défilement lent**, etc.
 
 > [!IMPORTANT]
-> **Les réglages SmartShift reviennent aux valeurs par défaut après le flash** — le moteur et sa clé de stockage ont changé tous les deux, les anciens réglages ne sont pas repris. Ouvrez une fois « Réglages → SmartShift » après le flash ; par défaut : 5 km/h, coupure dure à 10 km/h, refroidissement 1000 ms, un changement par appui sur le frein.
+> **Les réglages SmartShift reviennent aux valeurs par défaut après le flash** — le moteur et la clé de
+> stockage ont changé, l'ancienne configuration n'est pas reprise. Ouvrez Réglages → SmartShift une fois
+> après le flash ; par défaut : 5 km/h, coupure 10 km/h, 1000 ms, un rapport par appui.
 
 > [!NOTE]
-> Cette version contient du code porté depuis la source interne de l'auteur : **seuls les fichiers
-> `.bin` compilés sont publiés, cette source n'est pas rendue publique**. Le correctif minimal
-> anti-redémarrage TLSSC reste dans le [PR #15 en amont](https://github.com/06066060606060/P4can-universal-unlock/pull/15).
-
-Voir [Téléchargement](#téléchargement) ci-dessous ; après flashage, vérifiez le numéro de version
-affiché en haut de la page.
+> Cette version contient du code porté depuis les sources de test interne de
+> [P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock) — **seuls
+> l'éclairage et l'UI ne sont pas encore ouverts, en attendant l'amont ; le reste est lisible**.
+> Tests en voiture à petite échelle seulement : évaluez le risque vous-même. Le correctif minimal
+> anti-redémarrage TLSSC reste dans la [PR amont #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15).
 
 ---
 
@@ -141,7 +149,7 @@ relais Wi-Fi, page de capture de trames, interface bilingue (pour l'instant chin
 > [!NOTE]
 > D'anciennes versions expérimentales `shift1` (remappage CAN GPIO + SmartShift) avaient été retirées
 > pour des problèmes de compatibilité de connexion. SmartShift et CAN GPIO sont de retour dans la
-> dernière version `v3.29.3-kl22` (les enregistrements GPIO NVS corrompus
+> dernière version `v3.29.3` (les enregistrements GPIO NVS corrompus
 > retombent sur les broches par défaut, corrigeant le « ne se connecte pas »). Utilisez la dernière
 > version de Releases.
 
@@ -154,21 +162,21 @@ relais Wi-Fi, page de capture de trames, interface bilingue (pour l'instant chin
 
 | Fichier | Taille | Usage |
 |---|---|---|
-| `P4can-No-Reboot-v3.29.3-kl22-ota.bin` | 1 611 584 B (1,54 Mo) | **Mises à jour courantes.** Partition app uniquement, rollback en cas d'échec |
-| `P4can-No-Reboot-v3.29.3-kl22-full.bin` | 33 554 432 B (32 Mo) | **Premier flash / récupération.** Image complète avec bootloader et table de partitions |
+| `P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-ota.bin` | 1 633 600 B (1,56 Mo) | **Mises à jour courantes.** Partition app uniquement, rollback en cas d'échec |
+| `P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-full.bin` | 33 554 432 B (32 Mo) | **Premier flash / récupération.** Image complète avec bootloader et table de partitions |
 
 Checksums (dernière version, vérifiés) :
 
 | Fichier | sha256 |
 |---|---|
-| OTA | `cdf01309cab3203bdea347eec71903785fd25c24b2012c01128ebce6ea8f7743` |
-| full | `e738bac355b60a461f51e1239feb6f1779b29426f1a1431d04f32bd7b535be31` |
+| OTA | `480291f45b658b13dca50e3cf0d6a92604ba32c51c4811d949267a756a45663c` |
+| full | `492a948bb6312bb2fc440107b30534d23b91d8b4bdc747551c61a8283def4c9e` |
 
 Vérifiez après téléchargement :
 
 ```bash
-sha256sum P4can-No-Reboot-v3.29.3-kl22-ota.bin
-# doit afficher : cdf01309cab3203bdea347eec71903785fd25c24b2012c01128ebce6ea8f7743
+sha256sum P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-ota.bin
+# doit afficher : 480291f45b658b13dca50e3cf0d6a92604ba32c51c4811d949267a756a45663c
 ```
 
 ---
@@ -179,7 +187,7 @@ sha256sum P4can-No-Reboot-v3.29.3-kl22-ota.bin
 
 1. Connectez téléphone/ordinateur au point d'accès Wi-Fi du P4
 2. Ouvrez `http://192.168.4.1` → **Réglages → Mise à jour du firmware**
-3. Sélectionnez `P4can-No-Reboot-v3.29.3-kl22-ota.bin`
+3. Sélectionnez `P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-ota.bin`
 4. Cliquez une fois, cliquez une deuxième fois pour confirmer, attendez la fin de la barre de
    progression et le redémarrage automatique
 
@@ -189,7 +197,7 @@ paramètres flash**.
 ### Image complète `*-full.bin` — premier flash / récupération
 
 ```bash
-esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-kl22-full.bin
+esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-full.bin
 ```
 
 Layout de l'image complète (ESP32-P4, différent du S3, `0x0` est vide `0xFF`) :
@@ -201,7 +209,7 @@ Layout de l'image complète (ESP32-P4, différent du S3, `0x0` est vide `0xFF`) 
 | `0x10000` | image applicative (magic `E9`) |
 
 Après flashage, vérifiez que la version affichée en haut de la page est
-`v3.29.3-kl22`.
+`v3.29.3`.
 
 ---
 

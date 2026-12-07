@@ -27,41 +27,44 @@ source tree is in the [`source/`](source/) subdirectory.
 
 ---
 
-## What's new (v3.29.3-kl22)
+## What's new (v3.29.3)
 
 **[中文](README.md) · [Français](README.fr.md)**
 
-The latest build is on the [Releases page](https://github.com/baicyber/P4can-No-Reboot/releases/latest); the current tag is `v3.29.3-kl22`.
+The latest build is on the [Releases page](https://github.com/baicyber/P4can-No-Reboot/releases/latest); the latest release is `v3.29.3-src2` and the files are named with `pressp2`.
 
-New since the previous release `v3.29.3-chiptemp`, fully compiled and verified. The new UI, lighting page, CAN GPIO pin remap, anti-restart fixes and the chip temperature in the top bar are all retained:
+**New in this build: right-wheel press → P (off by default)**
 
-- **Unlimited-range summon (the headline)**: the car used to aim at the position your phone reported, which only refreshed every 10-plus seconds — if it froze, the car simply stopped after about 30 m. It now uses the car's own position and re-sends it 10 times a second, so that 30 m ceiling is gone, and the old distance cap in Settings is lifted as well.
-- **Automatic shifting, new engine**: hold the brake and turn the wheel left or right — the gear changes by itself. Older cars speak `0x229`, the refreshed Model 3 / new Model Y speak `0x678`, detected automatically; one shift per brake press, and in P it waits until the brake light actually comes on. The previous engine is deleted outright, no fallback.
-- **Front seat adjust / memory**: hold the arrows on the panel to move the seat, store two positions, recall with one tap; it does nothing when the seat is empty or the belt is unbuckled. The author labels it "in testing" — position feedback still needs a real-car check.
-- **Translations filled in**: about seventy remaining untranslated strings are now translated, so denial reasons and status lines read properly.
+Press (do not scroll) the right scroll wheel to shift to P. Only works when the car is fully stopped, and needs no brake. Single = shift the moment it is pressed; Hold = keep it pressed for about 0.6 s.
 
-The lighting / UI round below has been in since `v3.29.3-chiptemp` and is fully retained:
+- Where: Settings → SmartShift → last item of the wheel card, "Right wheel press → P", with Single / Hold (0.6 s); default is Off.
+- The bit for this button was derived from continuous-AP readings and has not been confirmed on a real car yet. The wheel card's status line shows press / release / no-frame, so you can see whether it is read at all; a permanent "no frame" means this car does not broadcast that bit and the feature is unusable there.
+- Already in P, holding the key does not shift you back into P after you leave it.
 
-- **Board chip temperature in the top bar**: added `board_temp.h` and `/api/system/chip-temp`; the top bar now shows the P4-CAN board's ESP32-P4 temperature instead of the battery pack temperature.
-- **Rear fog strobe via double-click of the left scroll wheel**: two presses within 1 s; the volume bit `d2` is no longer read, so music is not turned down. The old gesture remains available as an option.
-- **Four selectable high-beam strobe triggers** (Settings → Lighting):
-  - *Triple-pull* (default): pull the stalk 3 times quickly, auto-stop after the chosen duration (0 = manual stop).
-  - *Hold stalk*: strobe starts on PULL and stops on release; the outward-PUSH safety yield is kept, the timer is ignored.
-  - *Left wheel x4*: press the left scroll wheel (play/pause) 4 times to start, another 4 to stop — the only mode available on stalkless **Highland / Juniper**.
-  - *Triple-pull + hold*: both gestures work at once (short pulls count toward triple-pull, a real hold of 220 ms or more switches to hold mode).
-- **Stalkless cars are no longer greyed out**: the strobe switch works as soon as the car broadcasts `0x3C2 MUX1`, and the trigger auto-falls back to *Left wheel x4* when no stalk exists.
-- **Adjustable strobe speed**: a slider sets 40-250 ms per half period (approx. 2-12.5 Hz), default 70 ms, left = faster. Also fixes the three causes of uneven flashing: phase drift, dropped beats at the deadline, and a 20 ms grid wait after a failed TX.
-- **Slow-scroll rebound fix in the front end**: the viewport guard now stays active during continuous scrolling, so a slow swipe is no longer pulled back when the mobile address bar shrinks.
+**Fixed in the previous build (all retained)**
 
-Earlier accumulated WiFi6–WiFi9 features are all kept: 2–15 s strobe durations and a manual-stop mode, Wi-Fi hotspot auto-sleep, Wi-Fi restored on power-up, Wi-Fi master switch, and the settings-page polling rebound fix.
+- **Highland high-beam strobe finally works.** The firmware used to identify the car as "has a stalk" and kept sending on a path the car never reads, so the gesture never fired. It now decides by actual behaviour: a car that has never pulled a stalk automatically switches to the high-beam button on the steering wheel.
+- **Rear fog strobe can be stopped mid-run.** Double-click the left wheel again while it is flashing and it stops at once, sending one lamp-off frame so it does not stay lit.
+
+**Changed in the previous build (all retained)**
+
+- High-beam triggers went from 4 to 3: triple / hold / both; "left wheel ×4" was removed. The three gestures are identical on both car types — stalk cars pull the stalk, Highland presses the wheel button.
+
+Everything from earlier rounds is also kept:
+
+- **Unlimited-range summon**: uses the car's own position and re-sends it ten times a second, so the 30 m ceiling is gone.
+- **Automatic shifting, new engine**: older cars speak `0x229`, refreshed Model 3 / new Model Y speak `0x678`, detected automatically; one shift per brake press, and in P it waits for the brake light.
+- **Front seat adjust / memory**: hold the arrows on the panel, store two positions, recall with one tap; the author labels it "in testing".
+- **Board chip temperature in the top bar**: the P4-CAN ESP32-P4 temperature instead of the battery pack (`board_temp.h`, `/api/system/chip-temp`).
+- **Stalkless cars are no longer greyed out**: with no stalk the trigger falls back to the steering-wheel high-beam button.
+- **Adjustable strobe speed**: 40–250 ms (about 2–12.5 Hz), default 70 ms.
+- **Rear-fog left-wheel double-click**, **full translation pass**, **Wi-Fi hotspot auto-sleep / restore on power-up**, **2–15 s strobe durations with a manual-stop mode**, **slow-scroll rebound fix**, and more.
 
 > [!IMPORTANT]
 > **SmartShift settings reset to defaults after flashing** — the engine and its storage key both changed, so old settings are not carried over. Open Settings → SmartShift once after flashing; defaults are 5 km/h limit, 10 km/h hard cut, 1000 ms cooldown, one shift per brake press.
 
 > [!NOTE]
-> This build includes code ported from the author's internal source: **only the finished `.bin` files are published, this source is not public**. The minimal TLSSC anti-restart fix is still in [upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15).
-
-See [Download](#download) below; after flashing, confirm the version shown at the top of the page.
+> This build includes code ported from the [P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock) author's internal test sources — **lighting and UI only are not open-sourced yet, pending the upstream release; everything else is open and readable**. Only small-scale real-car testing has been done; evaluate the risk yourself. The minimal TLSSC anti-restart fix is still in [upstream PR #15](https://github.com/06066060606060/P4can-universal-unlock/pull/15).
 
 ---
 
@@ -124,7 +127,7 @@ packet capture, bilingual UI.
 > [!NOTE]
 > The earlier experimental `shift1` build was rolled back over connectivity reports.
 > SmartShift and CAN GPIO are now back in the latest
-> `v3.29.3-kl22` (corrupt GPIO NVS records fall back to default
+> `v3.29.3` (corrupt GPIO NVS records fall back to default
 > pins, fixing "can't connect"). Use the latest build from Releases.
 
 ---
@@ -154,21 +157,21 @@ the minimal TLSSC anti-restart fix sent upstream see
 
 | File | Size | Use |
 |---|---|---|
-| `P4can-No-Reboot-v3.29.3-kl22-ota.bin` | 1,611,584 B (1.54 MB) | **Everyday updates.** App partition only, rollback on failure |
-| `P4can-No-Reboot-v3.29.3-kl22-full.bin` | 33,554,432 B (32 MB) | **First flash / recovery.** Full image with bootloader and partition table |
+| `P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-ota.bin` | 1,633,600 B (1.56 MB) | **Everyday updates.** App partition only, rollback on failure |
+| `P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-full.bin` | 33,554,432 B (32 MB) | **First flash / recovery.** Full image with bootloader and partition table |
 
 Checksums (latest, verified):
 
 | File | sha256 |
 |---|---|
-| OTA | `cdf01309cab3203bdea347eec71903785fd25c24b2012c01128ebce6ea8f7743` |
-| full | `e738bac355b60a461f51e1239feb6f1779b29426f1a1431d04f32bd7b535be31` |
+| OTA | `480291f45b658b13dca50e3cf0d6a92604ba32c51c4811d949267a756a45663c` |
+| full | `492a948bb6312bb2fc440107b30534d23b91d8b4bdc747551c61a8283def4c9e` |
 
 Verify after download:
 
 ```bash
-sha256sum P4can-No-Reboot-v3.29.3-kl22-ota.bin
-# expect: cdf01309cab3203bdea347eec71903785fd25c24b2012c01128ebce6ea8f7743
+sha256sum P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-ota.bin
+# expect: 480291f45b658b13dca50e3cf0d6a92604ba32c51c4811d949267a756a45663c
 ```
 
 ---
@@ -179,7 +182,7 @@ sha256sum P4can-No-Reboot-v3.29.3-kl22-ota.bin
 
 1. Join the P4's hotspot on phone or PC
 2. Open `http://192.168.4.1` → **Settings → Firmware update**
-3. Pick `P4can-No-Reboot-v3.29.3-kl22-ota.bin`
+3. Pick `P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-ota.bin`
 4. Tap once, confirm, wait for the progress bar to finish and the device to reboot
 
 OTA only writes the app partition — **it cannot change the bootloader, partition
@@ -188,7 +191,7 @@ table or flash parameters**.
 ### `*-full.bin` — first flash / recovery
 
 ```bash
-esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-kl22-full.bin
+esptool.py --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4can-No-Reboot-v3.29.3-pressp2-rev3-32m-full.bin
 ```
 
 Full image layout (ESP32-P4 differs from S3; `0x0` is blank `0xFF`):
@@ -199,7 +202,7 @@ Full image layout (ESP32-P4 differs from S3; `0x0` is blank `0xFF`):
 | `0x8000` | partition table (magic `AA50`) |
 | `0x10000` | app image (magic `E9`) |
 
-After flashing, confirm the page header reads `v3.29.3-kl22`.
+After flashing, confirm the page header reads `v3.29.3`.
 
 ---
 
