@@ -14,9 +14,7 @@
 
 ## 最新版更新（v3.29.3）
 
-最新成品在 [Releases 页面](https://github.com/baicyber/P4can-No-Reboot/releases/latest) 下载，最新 Release 为 `v3.29.3-src2`，当前固件附件名带 `app-turn-bleauto`。
-
-**iOS App 蓝牙控制**：iPhone 可通过蓝牙直连 P4-CAN，无需 Wi-Fi 或 F50 网关。仅使用蓝牙时可关闭 Wi-Fi 热点，以减少板子发热。下载见 [最新 Release](https://github.com/baicyber/P4can-No-Reboot/releases/latest)，IPA 安装前需要自行签名。
+**iOS App 蓝牙控制**：iPhone 可通过蓝牙直连 P4-CAN，无需 Wi-Fi 或 F50 网关。仅使用蓝牙时可关闭 Wi-Fi 热点，以减少板子发热。IPA 安装前需要自行签名。
 
 **本次新增：右滚轮按压 → P（默认关闭，要自己打开）**
 
